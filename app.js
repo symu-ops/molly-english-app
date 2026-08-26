@@ -41,13 +41,26 @@ function shuffle(arr) {
 }
 
 // ============ 저장소 ============
-const STORAGE_KEY = "molly_english_state_v1";
+const STORAGE_KEY = "molly_english_state_v3";
+function defaultProgress() {
+  return { nextDayIndex: 0, completedDays: [] };
+}
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) {}
-  return { nextDayIndex: 0, streak: 0, lastCompletionDate: null, history: {}, completedDays: [] };
+  return {
+    level: "intermediate",
+    progress: {
+      beginner: defaultProgress(),
+      intermediate: defaultProgress(),
+      advanced: defaultProgress()
+    },
+    streak: 0,
+    lastCompletionDate: null,
+    history: {}
+  };
 }
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -161,13 +174,45 @@ document.querySelectorAll("[data-back]").forEach(btn => {
   btn.addEventListener("click", () => showView(btn.dataset.back));
 });
 
-// ============ 전체 단어 풀 (오답 보기용) ============
-const ALL_ITEMS = LESSONS.flatMap(l => l.items);
+// ============ 레벨별 콘텐츠 ============
+const LESSONS_INTERMEDIATE = (typeof LESSONS !== "undefined" ? LESSONS : [])
+  .concat(typeof LESSONS_INTERMEDIATE_EXTRA !== "undefined" ? LESSONS_INTERMEDIATE_EXTRA : []);
+const LESSONS_BY_LEVEL = {
+  beginner: typeof LESSONS_BEGINNER !== "undefined" ? LESSONS_BEGINNER : [],
+  intermediate: LESSONS_INTERMEDIATE,
+  advanced: typeof LESSONS_ADVANCED !== "undefined" ? LESSONS_ADVANCED : []
+};
+const LEVEL_LABELS = { beginner: "초급", intermediate: "중급", advanced: "고급" };
+function getLessons() {
+  return LESSONS_BY_LEVEL[state.level] && LESSONS_BY_LEVEL[state.level].length
+    ? LESSONS_BY_LEVEL[state.level]
+    : LESSONS_BY_LEVEL.intermediate;
+}
+function getProgress() {
+  return state.progress[state.level];
+}
+
+// ============ 레벨 선택 ============
+document.querySelectorAll(".level-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.level = btn.dataset.level;
+    saveState();
+    renderHome();
+  });
+});
+function updateLevelSwitcherUI() {
+  document.querySelectorAll(".level-pill").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.level === state.level);
+  });
+}
 
 // ============ 홈 화면 렌더 ============
 function renderHome() {
-  const dayIdx = state.nextDayIndex % LESSONS.length;
-  const lesson = LESSONS[dayIdx];
+  updateLevelSwitcherUI();
+  const lessons = getLessons();
+  const progress = getProgress();
+  const dayIdx = progress.nextDayIndex % lessons.length;
+  const lesson = lessons[dayIdx];
   document.getElementById("todayTopic").textContent = lesson.topic;
   document.getElementById("todayDayNum").textContent = lesson.day;
   document.getElementById("streakBadge").textContent = `🔥 ${state.streak}일`;
@@ -199,8 +244,11 @@ function renderHome() {
 function renderDayPicker() {
   const list = document.getElementById("dayList");
   list.innerHTML = "";
-  LESSONS.forEach((lesson, idx) => {
-    const done = state.completedDays.includes(idx);
+  document.getElementById("dayPickerTitle").textContent =
+    `학습 날짜 선택 (${LEVEL_LABELS[state.level]})`;
+  const progress = getProgress();
+  getLessons().forEach((lesson, idx) => {
+    const done = progress.completedDays.includes(idx);
     const item = document.createElement("div");
     item.className = "day-item";
     item.innerHTML = `
@@ -219,12 +267,16 @@ function renderDayPicker() {
 let session = null;
 
 function startSession(dayIdx) {
+  const lessons = getLessons();
   session = {
+    level: state.level,
+    lessons,
     dayIdx,
-    items: LESSONS[dayIdx].items,
+    items: lessons[dayIdx].items,
+    itemPool: lessons.flatMap(l => l.items),
     vocabIndex: 0,
     vocabResults: [],
-    listenQueue: shuffle(LESSONS[dayIdx].items.map((_, i) => i)),
+    listenQueue: shuffle(lessons[dayIdx].items.map((_, i) => i)),
     listenIndex: 0,
     listenResults: [],
     speakIndex: 0,
@@ -278,7 +330,7 @@ function renderListenQuestion() {
   document.getElementById("listenProgress").style.width =
     Math.round((session.listenIndex / session.items.length) * 100) + "%";
 
-  const distractorPool = ALL_ITEMS.filter(x => x.ko !== item.ko).map(x => x.ko);
+  const distractorPool = session.itemPool.filter(x => x.ko !== item.ko).map(x => x.ko);
   const distractors = shuffle(distractorPool).slice(0, 3);
   const choices = shuffle([item.ko, ...distractors]);
 
@@ -452,13 +504,15 @@ function finalizeSession() {
   const today = todayStr();
   const firstTimeToday = !state.history[today];
   state.history[today] = {
+    level: session.level,
     dayIdx: session.dayIdx,
-    topic: LESSONS[session.dayIdx].topic,
+    topic: session.lessons[session.dayIdx].topic,
     vocabScore, listenScore, speakScore, overall,
     weakWords
   };
-  if (!state.completedDays.includes(session.dayIdx)) {
-    state.completedDays.push(session.dayIdx);
+  const progress = state.progress[session.level];
+  if (!progress.completedDays.includes(session.dayIdx)) {
+    progress.completedDays.push(session.dayIdx);
   }
   if (firstTimeToday) {
     if (state.lastCompletionDate === yesterdayStr()) {
@@ -468,8 +522,8 @@ function finalizeSession() {
     }
     state.lastCompletionDate = today;
   }
-  if (session.dayIdx === state.nextDayIndex) {
-    state.nextDayIndex = (state.nextDayIndex + 1) % LESSONS.length;
+  if (session.dayIdx === progress.nextDayIndex) {
+    progress.nextDayIndex = (progress.nextDayIndex + 1) % session.lessons.length;
   }
   saveState();
 
@@ -477,7 +531,8 @@ function finalizeSession() {
 }
 
 document.getElementById("btnStartLesson").addEventListener("click", () => {
-  startSession(state.nextDayIndex % LESSONS.length);
+  const lessons = getLessons();
+  startSession(getProgress().nextDayIndex % lessons.length);
 });
 document.getElementById("btnGoDayPicker").addEventListener("click", () => {
   renderDayPicker();
@@ -519,7 +574,8 @@ function renderOverallReport() {
   entries.forEach(([date, v]) => {
     const div = document.createElement("div");
     div.className = "history-item";
-    div.innerHTML = `<span>${date} · ${v.topic}</span><span>${v.overall}%</span>`;
+    const levelTag = LEVEL_LABELS[v.level] || "중급";
+    div.innerHTML = `<span>${date} · [${levelTag}] ${v.topic}</span><span>${v.overall}%</span>`;
     list.appendChild(div);
   });
 }

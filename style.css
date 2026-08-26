@@ -171,6 +171,29 @@ html, body {
   cursor: pointer;
 }
 
+/* ===== Level switcher ===== */
+.level-switcher {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.level-pill {
+  flex: 1;
+  background: #fff;
+  border: 1.5px solid #F1E4DD;
+  color: var(--brown-light);
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 9px 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.level-pill.active {
+  background: var(--brown);
+  border-color: var(--brown);
+  color: #fff;
+}
+
 /* ===== Home ===== */
 .mascot-hero { text-align: center; padding: 10px 0 6px; }
 .mascot-hero.small { padding: 4px 0; }

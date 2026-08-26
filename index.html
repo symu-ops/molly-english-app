@@ -63,6 +63,12 @@
 
     <!-- ===== 홈 화면 ===== -->
     <section id="view-home" class="view active">
+      <div class="level-switcher" id="levelSwitcher">
+        <button class="level-pill" data-level="beginner">초급</button>
+        <button class="level-pill" data-level="intermediate">중급</button>
+        <button class="level-pill" data-level="advanced">고급</button>
+      </div>
+
       <div class="mascot-hero">
         <img src="icons/icon-512.png" alt="말티즈 몰리" class="mascot-img" />
         <p class="mascot-speech" id="mascotSpeech">오늘도 같이 영어 공부해요! 🐾</p>
@@ -95,7 +101,7 @@
     <section id="view-daypicker" class="view">
       <div class="view-header">
         <button class="btn-back" data-back="view-home">←</button>
-        <h2>학습 날짜 선택</h2>
+        <h2 id="dayPickerTitle">학습 날짜 선택</h2>
       </div>
       <div class="day-list" id="dayList"></div>
     </section>
@@ -240,6 +246,9 @@
 </div>
 
 <script src="data.js"></script>
+<script src="data_beginner.js"></script>
+<script src="data_intermediate_extra.js"></script>
+<script src="data_advanced.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
