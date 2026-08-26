@@ -1,4 +1,4 @@
-const CACHE_NAME = "molly-english-v3";
+const CACHE_NAME = "molly-english-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -31,8 +31,16 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const freshRequest = new Request(event.request.url, {
+    method: "GET",
+    headers: event.request.headers,
+    mode: event.request.mode === "navigate" ? "same-origin" : event.request.mode,
+    credentials: event.request.credentials,
+    redirect: event.request.redirect,
+    cache: "no-store"
+  });
   event.respondWith(
-    fetch(event.request)
+    fetch(freshRequest)
       .then((networkResponse) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse.clone()));
         return networkResponse;
