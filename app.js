@@ -215,6 +215,7 @@ function renderHome() {
   const lesson = lessons[dayIdx];
   document.getElementById("todayTopic").textContent = lesson.topic;
   document.getElementById("todayDayNum").textContent = lesson.day;
+  document.getElementById("todayLevelLabel").textContent = LEVEL_LABELS[state.level];
   document.getElementById("streakBadge").textContent = `🔥 ${state.streak}일`;
 
   const messages = [
