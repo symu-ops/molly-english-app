@@ -20,6 +20,36 @@
 
 <div id="app">
 
+  <!-- ===== 인앱 브라우저 안내 배너 ===== -->
+  <div id="inappBanner" class="inapp-banner" style="display:none;">
+    <span id="inappBannerText">지금 앱 안 브라우저로 열려 있어요. 설치가 안 될 수 있어요.</span>
+    <button id="btnOpenExternal" class="inapp-banner-btn">Chrome으로 열기</button>
+    <button id="btnDismissBanner" class="inapp-banner-close">✕</button>
+  </div>
+
+  <!-- ===== 토스트 ===== -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ===== 설치 안내 모달 ===== -->
+  <div id="installGuide" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-title">📲 홈 화면에 설치하는 방법</div>
+      <div class="modal-section">
+        <b>안드로이드 (Chrome)</b>
+        <p>우측 상단 점 3개 메뉴(⋮) → "앱 설치" 또는 "홈 화면에 추가"</p>
+      </div>
+      <div class="modal-section">
+        <b>아이폰 (Safari)</b>
+        <p>하단 공유 버튼(⬆️) → "홈 화면에 추가"</p>
+      </div>
+      <div class="modal-section">
+        <b>카카오톡·네이버 등 메신저 안 브라우저인 경우</b>
+        <p>설치가 지원되지 않아요. 오른쪽 상단 메뉴에서 "다른 브라우저로 열기"를 선택해 Chrome이나 Safari로 연 뒤 위 방법을 따라주세요.</p>
+      </div>
+      <button class="btn-primary" id="btnCloseInstallGuide">닫기</button>
+    </div>
+  </div>
+
   <!-- ===== 상단 헤더 ===== -->
   <header class="topbar">
     <div class="brand">
@@ -45,6 +75,7 @@
       </div>
 
       <button class="btn-primary" id="btnInstall" style="display:none; background:var(--mint-dark); margin-bottom:14px;">📲 홈 화면에 앱 설치하기</button>
+      <button class="btn-text-link" id="btnShowInstallGuide">📋 설치 방법 보기</button>
 
       <div class="week-strip" id="weekStrip"></div>
 

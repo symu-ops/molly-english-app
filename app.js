@@ -54,15 +54,102 @@ function saveState() {
 }
 let state = loadState();
 
+// ============ 토스트 ============
+let toastTimer = null;
+function showToast(msg, ms = 2600) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+}
+
 // ============ TTS (듣기 재생) ============
-function speakEnglish(text) {
-  if (!("speechSynthesis" in window)) return;
+let cachedVoices = [];
+let voicesReadyPromise = null;
+function loadVoices() {
+  if (voicesReadyPromise) return voicesReadyPromise;
+  voicesReadyPromise = new Promise((resolve) => {
+    if (!("speechSynthesis" in window)) return resolve([]);
+    const existing = window.speechSynthesis.getVoices();
+    if (existing.length > 0) {
+      cachedVoices = existing;
+      return resolve(existing);
+    }
+    let resolved = false;
+    window.speechSynthesis.onvoiceschanged = () => {
+      const v = window.speechSynthesis.getVoices();
+      if (v.length > 0 && !resolved) {
+        resolved = true;
+        cachedVoices = v;
+        resolve(v);
+      }
+    };
+    setTimeout(() => {
+      if (!resolved) {
+        resolved = true;
+        cachedVoices = window.speechSynthesis.getVoices();
+        resolve(cachedVoices);
+      }
+    }, 1200);
+  });
+  return voicesReadyPromise;
+}
+loadVoices();
+
+async function speakEnglish(text) {
+  if (!("speechSynthesis" in window)) {
+    showToast("이 브라우저는 소리 재생을 지원하지 않아요. Chrome 앱으로 열어보세요.");
+    return;
+  }
+  const voices = cachedVoices.length ? cachedVoices : await loadVoices();
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = "en-US";
   utter.rate = 0.92;
+  const enVoice = voices.find(v => v.lang === "en-US") || voices.find(v => v.lang && v.lang.startsWith("en"));
+  if (enVoice) utter.voice = enVoice;
+  utter.onerror = () => {
+    showToast("소리 재생에 실패했어요. Chrome 앱으로 열어보시면 잘 될 거예요.");
+  };
   window.speechSynthesis.speak(utter);
 }
+
+// ============ 인앱 브라우저 감지 ============
+function detectInAppBrowser() {
+  const ua = navigator.userAgent || "";
+  if (/KAKAOTALK/i.test(ua)) return "카카오톡";
+  if (/NAVER/i.test(ua)) return "네이버";
+  if (/FBAN|FBAV/i.test(ua)) return "페이스북";
+  if (/Instagram/i.test(ua)) return "인스타그램";
+  if (/Line\//i.test(ua)) return "라인";
+  return null;
+}
+(function initInAppBanner() {
+  const appName = detectInAppBrowser();
+  if (!appName) return;
+  if (localStorage.getItem("inapp_banner_dismissed") === "1") return;
+  const banner = document.getElementById("inappBanner");
+  document.getElementById("inappBannerText").textContent =
+    `${appName} 안 브라우저는 설치와 소리 재생이 제한될 수 있어요.`;
+  banner.style.display = "flex";
+  document.getElementById("btnOpenExternal").addEventListener("click", () => {
+    window.open(location.href, "_system");
+    showToast("우측 상단 메뉴(⋮)에서 '다른 브라우저로 열기'를 선택해주세요.", 4000);
+  });
+  document.getElementById("btnDismissBanner").addEventListener("click", () => {
+    banner.style.display = "none";
+    localStorage.setItem("inapp_banner_dismissed", "1");
+  });
+})();
+
+// ============ 설치 안내 모달 ============
+document.getElementById("btnShowInstallGuide").addEventListener("click", () => {
+  document.getElementById("installGuide").style.display = "flex";
+});
+document.getElementById("btnCloseInstallGuide").addEventListener("click", () => {
+  document.getElementById("installGuide").style.display = "none";
+});
 
 // ============ 화면 전환 ============
 function showView(id) {
