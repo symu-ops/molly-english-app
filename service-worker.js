@@ -1,4 +1,4 @@
-const CACHE_NAME = "molly-english-v4";
+const CACHE_NAME = "molly-english-v5";
 const ASSETS = [
   "./",
   "./index.html",

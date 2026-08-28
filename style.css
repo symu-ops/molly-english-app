@@ -250,20 +250,76 @@ html, body {
 .week-dot.done { background: var(--mint-dark); color: #fff; }
 .week-dot.today { outline: 2px solid var(--pink-dark); color: var(--brown); }
 
-.card-row { display: flex; gap: 10px; }
+.card-row { display: flex; gap: 8px; }
 .mini-card {
   flex: 1;
   background: #fff;
   border: 1px solid #F1E4DD;
   border-radius: 16px;
-  padding: 14px 8px;
+  padding: 12px 4px;
   text-align: center;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--brown);
   cursor: pointer;
+  white-space: nowrap;
 }
-.mini-icon { display: block; font-size: 22px; margin-bottom: 4px; }
+.mini-icon { display: block; font-size: 20px; margin-bottom: 4px; }
+
+/* ===== Review ===== */
+.review-section { margin-bottom: 20px; }
+.review-section-title { font-weight: 800; font-size: 14px; margin-bottom: 10px; }
+.review-list { display: flex; flex-direction: column; gap: 8px; }
+.review-word-card {
+  background: #fff;
+  border: 1px solid #F1E4DD;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.review-word-text { flex: 1; }
+.review-word-en { font-weight: 700; font-size: 14px; }
+.review-word-ko { font-size: 12.5px; color: var(--brown-light); margin-top: 2px; }
+.review-speak-btn {
+  background: var(--peach);
+  border: none;
+  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.review-day-item {
+  background: #fff;
+  border: 1px solid #F1E4DD;
+  border-radius: 14px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.review-day-header {
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+}
+.review-day-header .r-arrow { color: var(--brown-light); transition: transform 0.2s ease; }
+.review-day-header.open .r-arrow { transform: rotate(90deg); }
+.review-day-detail {
+  display: none;
+  padding: 0 14px 12px;
+  border-top: 1px solid #F6EBE5;
+}
+.review-day-detail.open { display: block; }
+.review-day-detail .review-word-card { border: none; border-top: 1px solid #F6EBE5; border-radius: 0; padding: 10px 0; }
+.review-day-detail .review-word-card:first-child { border-top: none; }
 
 /* ===== Day picker ===== */
 .day-list { display: flex; flex-direction: column; gap: 8px; }

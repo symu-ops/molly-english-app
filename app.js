@@ -221,7 +221,7 @@ function renderHome() {
   const messages = [
     "오늘도 같이 영어 공부해요! 🐾",
     "5분만 투자해도 실력이 쌓여요!",
-    "몰리가 응원할게요, 화이팅!",
+    "수미가 응원할게요, 화이팅!",
     "매일 조금씩이 제일 빨라요 🐶"
   ];
   document.getElementById("mascotSpeech").textContent =
@@ -263,6 +263,83 @@ function renderDayPicker() {
     list.appendChild(item);
   });
 }
+
+// ============ 복습 ============
+function renderReview() {
+  document.getElementById("reviewTitle").textContent = `복습 노트 (${LEVEL_LABELS[state.level]})`;
+
+  // 자주 틀렸던 표현 (현재 레벨의 히스토리에서 모아오기)
+  const weakMap = new Map();
+  Object.entries(state.history)
+    .filter(([, v]) => (v.level || "intermediate") === state.level)
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .forEach(([, v]) => (v.weakWords || []).forEach(w => weakMap.set(w.en, w.ko)));
+
+  const weakSection = document.getElementById("reviewWeakSection");
+  const weakList = document.getElementById("reviewWeakList");
+  weakList.innerHTML = "";
+  if (weakMap.size > 0) {
+    weakSection.style.display = "block";
+    [...weakMap.entries()].forEach(([en, ko]) => {
+      weakList.appendChild(buildReviewWordCard(en, ko));
+    });
+  } else {
+    weakSection.style.display = "none";
+  }
+
+  // 학습 완료한 날짜별 표현 다시보기
+  const progress = getProgress();
+  const lessons = getLessons();
+  const dayListEl = document.getElementById("reviewDayList");
+  dayListEl.innerHTML = "";
+  const completed = progress.completedDays.slice().sort((a, b) => a - b);
+
+  completed.forEach(idx => {
+    const lesson = lessons[idx];
+    if (!lesson) return;
+    const wrap = document.createElement("div");
+    wrap.className = "review-day-item";
+
+    const header = document.createElement("div");
+    header.className = "review-day-header";
+    header.innerHTML = `<span>Day ${lesson.day} · ${lesson.topic}</span><span class="r-arrow">›</span>`;
+
+    const detail = document.createElement("div");
+    detail.className = "review-day-detail";
+    lesson.items.forEach(item => detail.appendChild(buildReviewWordCard(item.en, item.ko)));
+
+    header.addEventListener("click", () => {
+      header.classList.toggle("open");
+      detail.classList.toggle("open");
+    });
+
+    wrap.appendChild(header);
+    wrap.appendChild(detail);
+    dayListEl.appendChild(wrap);
+  });
+
+  document.getElementById("reviewEmptyHint").style.display =
+    (weakMap.size === 0 && completed.length === 0) ? "block" : "none";
+}
+
+function buildReviewWordCard(en, ko) {
+  const card = document.createElement("div");
+  card.className = "review-word-card";
+  card.innerHTML = `
+    <div class="review-word-text">
+      <div class="review-word-en">${en}</div>
+      <div class="review-word-ko">${ko}</div>
+    </div>
+    <button class="review-speak-btn">🔊</button>
+  `;
+  card.querySelector(".review-speak-btn").addEventListener("click", () => speakEnglish(en));
+  return card;
+}
+
+document.getElementById("btnGoReview").addEventListener("click", () => {
+  renderReview();
+  showView("view-review");
+});
 
 // ============ 세션 상태 ============
 let session = null;

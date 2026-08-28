@@ -1,7 +1,7 @@
 {
-  "name": "몰리의 영어톡 - 매일 영어 회화",
-  "short_name": "몰리의 영어톡",
-  "description": "말티즈 몰리와 함께하는 매일 5분 중급 영어 회화 학습",
+  "name": "수미의 영어톡 - 매일 영어 회화",
+  "short_name": "수미의 영어톡",
+  "description": "말티즈 수미와 함께하는 매일 5분 영어 회화 학습",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

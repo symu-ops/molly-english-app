@@ -17,7 +17,7 @@ const LESSONS_BEGINNER = [
     day: 2,
     topic: "자기소개 (Self Introduction)",
     items: [
-      { en: "My name is Molly.", ko: "제 이름은 몰리예요." },
+      { en: "My name is Sumi.", ko: "제 이름은 수미예요." },
       { en: "I'm from Korea.", ko: "저는 한국에서 왔어요." },
       { en: "I'm twenty years old.", ko: "저는 스무 살이에요." },
       { en: "What's your name?", ko: "이름이 뭐예요?" },
@@ -353,7 +353,7 @@ const LESSONS_BEGINNER = [
     day: 26,
     topic: "전화 기본 (Basic Phone Calls)",
     items: [
-      { en: "Hello, this is Molly.", ko: "여보세요, 저는 몰리예요." },
+      { en: "Hello, this is Sumi.", ko: "여보세요, 저는 수미예요." },
       { en: "Can I speak to Tom, please?", ko: "톰과 통화할 수 있을까요?" },
       { en: "Sorry, he's not here right now.", ko: "죄송해요, 그는 지금 여기 없어요." },
       { en: "Can you call me back later?", ko: "나중에 다시 전화해 주시겠어요?" },

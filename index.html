@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-<title>몰리의 영어톡 - 매일 영어 회화</title>
-<meta name="description" content="말티즈 몰리와 함께하는 매일 5분 영어 회화 학습" />
+<title>수미의 영어톡 - 매일 영어 회화</title>
+<meta name="description" content="말티즈 수미와 함께하는 매일 5분 영어 회화 학습" />
 <meta name="theme-color" content="#FDEDEB" />
 
 <link rel="manifest" href="manifest.json" />
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="몰리의 영어톡" />
+<meta name="apple-mobile-web-app-title" content="수미의 영어톡" />
 
 <link rel="stylesheet" href="style.css" />
 </head>
@@ -53,8 +53,8 @@
   <!-- ===== 상단 헤더 ===== -->
   <header class="topbar">
     <div class="brand">
-      <img src="icons/icon-192.png" alt="몰리" class="brand-icon" />
-      <span class="brand-name">몰리의 영어톡</span>
+      <img src="icons/icon-192.png" alt="수미" class="brand-icon" />
+      <span class="brand-name">수미의 영어톡</span>
     </div>
     <div class="streak-badge" id="streakBadge">🔥 0일</div>
   </header>
@@ -70,7 +70,7 @@
       </div>
 
       <div class="mascot-hero">
-        <img src="icons/icon-512.png" alt="말티즈 몰리" class="mascot-img" />
+        <img src="icons/icon-512.png" alt="말티즈 수미" class="mascot-img" />
         <p class="mascot-speech" id="mascotSpeech">오늘도 같이 영어 공부해요! 🐾</p>
       </div>
 
@@ -86,6 +86,10 @@
       <div class="week-strip" id="weekStrip"></div>
 
       <div class="card-row">
+        <button class="mini-card" id="btnGoReview">
+          <span class="mini-icon">🔁</span>
+          <span>복습하기</span>
+        </button>
         <button class="mini-card" id="btnGoReport">
           <span class="mini-icon">📊</span>
           <span>학습 리포트</span>
@@ -104,6 +108,26 @@
         <h2 id="dayPickerTitle">학습 날짜 선택</h2>
       </div>
       <div class="day-list" id="dayList"></div>
+    </section>
+
+    <!-- ===== 복습 ===== -->
+    <section id="view-review" class="view">
+      <div class="view-header">
+        <button class="btn-back" data-back="view-home">←</button>
+        <h2 id="reviewTitle">복습 노트</h2>
+      </div>
+
+      <div class="review-section" id="reviewWeakSection" style="display:none;">
+        <div class="review-section-title">🔁 자주 틀렸던 표현</div>
+        <div class="review-list" id="reviewWeakList"></div>
+      </div>
+
+      <div class="review-section">
+        <div class="review-section-title">✅ 학습 완료한 날짜</div>
+        <div id="reviewDayList"></div>
+      </div>
+
+      <p class="hint-text" id="reviewEmptyHint" style="display:none;">아직 학습한 내용이 없어요. 오늘의 학습을 먼저 시작해보세요!</p>
     </section>
 
     <!-- ===== 1단계: 단어/표현 확인 ===== -->
@@ -142,7 +166,7 @@
       <div class="progress-bar"><div class="progress-fill" id="listenProgress"></div></div>
 
       <div class="listen-card">
-        <p class="listen-instruction">몰리가 말하는 문장을 듣고, 알맞은 뜻을 골라보세요</p>
+        <p class="listen-instruction">수미가 말하는 문장을 듣고, 알맞은 뜻을 골라보세요</p>
         <button class="btn-speak-big" id="btnListenPlay">🔊</button>
         <p class="hint-text" style="margin-top:-14px;">탭해서 다시 듣기</p>
         <div class="choice-list" id="listenChoices"></div>
@@ -188,7 +212,7 @@
         <h2>오늘의 학습 결과</h2>
       </div>
       <div class="mascot-hero small">
-        <img src="icons/icon-512.png" alt="몰리" class="mascot-img small" />
+        <img src="icons/icon-512.png" alt="수미" class="mascot-img small" />
       </div>
       <div class="score-grid">
         <div class="score-box">
@@ -205,7 +229,7 @@
         </div>
       </div>
       <div class="feedback-card">
-        <div class="feedback-title">🐾 몰리의 코멘트</div>
+        <div class="feedback-title">🐾 수미의 코멘트</div>
         <p class="feedback-text" id="feedbackText"></p>
       </div>
       <div class="feedback-card" id="weakWordsCard" style="display:none;">
